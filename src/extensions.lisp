@@ -3,10 +3,16 @@
 ;;; ---------------------------------------------------------------------------
 ;;; SQLite type / operator / function seeds
 ;;; JSON1 extension assumed available for json_* funcs.
+;;; JSON values go through json-protocol (the app binds a backend).
 ;;; ---------------------------------------------------------------------------
 
 (defun %json-encode (value)
-  (if (stringp value) value (prin1-to-string value)))
+  "A string is JSON text already; anything else goes through json-protocol."
+  (if (stringp value) value (json-protocol:encode value)))
+
+(defun %json-decode (value)
+  "JSON text from a TEXT column → Lisp value; anything else passes through."
+  (if (stringp value) (json-protocol:decode value) value))
 
 (defun %dt-encode (value)
   (ctypecase value
@@ -31,9 +37,9 @@
 (defun register-sqlite3-extensions (dialect)
   ;; ---- types (affinity-oriented names → SQLite storage classes) ----
   (register-sql-type :json dialect :sql "TEXT"
-    :encode #'%json-encode :decode #'identity)
+    :encode #'%json-encode :decode #'%json-decode)
   (register-sql-type :jsonb dialect :sql "TEXT"
-    :encode #'%json-encode :decode #'identity)
+    :encode #'%json-encode :decode #'%json-decode)
   (register-sql-type :bson dialect :sql "BLOB"
     :encode #'%bson-encode :decode #'identity)
   (register-sql-type :uuid dialect :sql "TEXT")
@@ -54,7 +60,7 @@
     :encode #'%json-encode
     :to-expr (lambda (d v)
                (declare (ignore d))
-               (typed (if (stringp v) v (prin1-to-string v)) :json)))
+               (typed (%json-encode v) :json)))
   (register-sql-type :int-array dialect :sql "TEXT"
     :encode #'%json-encode)
   (register-sql-type :text-array dialect :sql "TEXT"

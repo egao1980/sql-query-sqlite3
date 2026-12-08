@@ -114,3 +114,17 @@
   (ok (find-sql-extension :insert-or))
   (ok (find-sql-extension :on-conflict))
   (ok (typep (insert-or :ignore) 'insert-or-clause)))
+
+(deftest sqlite-json-encode-decode-through-json-protocol
+  (let ((d (make-sqlite3-dialect)))
+    (dolist (type '(:json :jsonb :array :int-array :text-array))
+      (ok (string= "[1,2,3]" (encode-sql-value d type '(1 2 3)))))
+    (ok (string= "{\"a\":1}" (encode-sql-value d :json '(("a" . 1)))))
+    (ok (string= "{\"ok\":true}" (encode-sql-value d :json "{\"ok\":true}")))
+    (let ((v (sql-type-read d :json "{\"a\":[1,2]}")))
+      (ok (hash-table-p v))
+      (ok (equalp #(1 2) (gethash "a" v))))
+    (%assert-contains (%sql (select (columns (sql-type-write d :array '(1 2 3)))
+                                    (from :t))
+                            d)
+                      "[1,2,3]")))

@@ -1,9 +1,9 @@
 (defsystem "sql-query-sqlite3"
-  :version "0.2.0"
+  :version "0.2.1"
   :description "sql-query dialect backend — SQLite3"
   :author "egao1980"
   :license "MIT"
-  :depends-on ("sql-query")
+  :depends-on ("sql-query" (:version "json-protocol" "0.3.0"))
   :properties (:cl-repo (:ci (:with ("sql-backend-sqlite3"))))
   :serial t
   :pathname "src"
@@ -16,6 +16,7 @@
 (defsystem "sql-query-sqlite3/tests"
   :depends-on ("sql-query-sqlite3"
                "sql-backend-sqlite3"
+               "json-backend-jzon"
                "rove")
   :pathname "tests"
   :serial t

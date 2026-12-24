@@ -17,7 +17,8 @@
   :depends-on ("sql-query-sqlite3"
                "sql-backend-sqlite3"
                "json-backend-jzon"
-               "rove")
+               (:version "rove" "0.15.1")
+               (:version "rove-fixtures" "0.1.2"))
   :pathname "tests"
   :serial t
   :components ((:file "package")
